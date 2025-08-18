@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
 import { useState } from "react";
-import Register from "./components/register";
+import Register from "./components/Register";
 import Posts from "./components/Post";
 import Login from "./components/Login";
 
