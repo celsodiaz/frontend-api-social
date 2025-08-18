@@ -13,15 +13,36 @@ export default function Login({ setUser }) {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post(`${API_BASE}/auth/login`, { email, password });
-      setUser(res.data);
-      setMessage(`Bienvenido ${res.data.username} ✅`);
-      navigate("/posts");
-    } catch (error) {
-      setMessage("Error al iniciar sesión ❌");
-      console.error(error.response?.data || error.message);
-    }
-  };
+    // 1️⃣ Login -> obtengo token
+    const res = await axios.post(`${API_BASE}/auth/login`, { email, password });
+    const token = res.data.token;
+
+    // 2️⃣ Traigo todos los usuarios
+    const usersRes = await axios.get(`${API_BASE}/users`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    // 3️⃣ Busco el usuario por el email con el que se logueó
+    const currentUser = usersRes.data.find((u) => u.email === email);
+
+    const userData = {
+      ...currentUser,
+      token, // guardo también el token
+    };
+
+    // 4️⃣ Guardar en state y localStorage
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+
+    setMessage(`Bienvenido ${userData.username} ✅`);
+    navigate("/posts");
+  } catch (error) {
+    setMessage("Error al iniciar sesión ❌");
+    console.error(error.response?.data || error.message);
+  }
+};
+
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
